@@ -1,0 +1,15 @@
+{
+  "name": "nb-api-gen",
+  "version": "1.0.0",
+  "description": "Nano Banana API 直接调用生图",
+  "tools": ["nbgen"],
+  "config": {
+    "api_key": "sk-U7ETaNFjsOJwLcPIW6BFqvt8sodcWzWZGDU9wjHux5DFCiGh",
+    "base_url": "https://nn.147ai.com/v1",
+    "model": "gemini-3.1-flash-image-preview",
+    "temperature": 0.8,
+    "topP": 0.95,
+    "aspectRatio": "2:3",
+    "imageSize": "2K"
+  }
+}

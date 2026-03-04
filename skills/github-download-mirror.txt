@@ -1,0 +1,104 @@
+# GitHub 下载助手
+
+当网络问题导致无法直接从 GitHub/Docker Hub 下载时，使用以下替代方案：
+
+## 方案 1: 使用镜像站点
+
+### GitHub 镜像
+```bash
+# 使用 ghproxy.com
+curl -L -o file.zip "https://ghproxy.com/https://github.com/USER/REPO/releases/download/VERSION/file"
+
+# 使用 mirror.ghproxy.com
+curl -L -o file.zip "https://mirror.ghproxy.com/https://github.com/USER/REPO/releases/download/VERSION/file"
+
+# 使用 gh.api.99988866.xyz
+curl -L -o file.zip "https://gh.api.99988866.xyz/https://github.com/USER/REPO/releases/download/VERSION/file"
+```
+
+### Docker 镜像
+```bash
+# 使用阿里云镜像
+docker pull registry.cn-hangzhou.aliyuncs.com/命名空间/镜像名
+
+# 使用 DaoCloud 镜像
+docker pull m.daocloud.io/docker.io/镜像名
+```
+
+## 方案 2: 分步下载
+
+1. 在本地/其他机器下载文件
+2. 上传到服务器
+3. 使用 scp/rsync 传输
+
+## 方案 3: 使用 aria2c 多线程下载
+
+```bash
+# 安装 aria2
+apt-get install -y aria2
+
+# 多线程下载
+aria2c -x 16 -s 16 -o file.zip "https://github.com/..."
+```
+
+## 方案 4: 使用 wget 断点续传
+
+```bash
+wget --continue --tries=0 --timeout=60 -O file.zip "https://github.com/..."
+```
+
+## 当前任务: 下载小红书 MCP
+
+由于网络问题，使用以下步骤：
+
+### 步骤 1: 使用 ghproxy 镜像下载
+```bash
+curl -L -o /tmp/xiaohongshu-mcp-linux-amd64 \
+  "https://ghproxy.com/https://github.com/xpzouying/xiaohongshu-mcp/releases/latest/download/xiaohongshu-mcp-linux-amd64"
+```
+
+### 步骤 2: 验证并安装
+```bash
+chmod +x /tmp/xiaohongshu-mcp-linux-amd64
+mv /tmp/xiaohongshu-mcp-linux-amd64 /usr/local/bin/xiaohongshu-mcp
+```
+
+### 步骤 3: 启动服务
+```bash
+# 创建启动脚本
+cat > /root/.openclaw/workspace/scripts/start-xiaohongshu-mcp.sh << 'EOF'
+#!/bin/bash
+# 小红书 MCP 启动脚本
+
+# 检查是否已运行
+if pgrep -f "xiaohongshu-mcp" > /dev/null; then
+    echo "小红书 MCP 已在运行"
+    exit 0
+fi
+
+# 启动服务
+nohup /usr/local/bin/xiaohongshu-mcp --headless > /tmp/xiaohongshu-mcp.log 2>&1 &
+echo "小红书 MCP 已启动，PID: $!"
+echo "日志: /tmp/xiaohongshu-mcp.log"
+EOF
+
+chmod +x /root/.openclaw/workspace/scripts/start-xiaohongshu-mcp.sh
+```
+
+### 步骤 4: 配置 mcporter
+```bash
+mcporter config add xiaohongshu http://localhost:18060/mcp
+```
+
+## 测试命令
+
+```bash
+# 启动服务
+/root/.openclaw/workspace/scripts/start-xiaohongshu-mcp.sh
+
+# 检查状态
+mcporter list
+
+# 测试调用
+mcporter call xiaohongshu browser_is_login
+```

@@ -1,0 +1,109 @@
+===== skills/nano-banana-edit/SKILL.md =====
+---
+name: nano-banana-edit
+description: >
+  精准局部编辑图片，使用 Google Gemini NanoBananaPro 模型。当用户要求对图片做局部修改（换背景、改服装、加道具、改表情、换风格等）且要求其他部分不变时激活。适用于：(1) 局部修改图片内容 (2) 保持未提及区域完全不变 (3) 精准控制编辑范围。
+---
+
+# NanoBananaPro 精准局部编辑
+
+## 核心原则
+
+用户的需求是：只改提示词描述的部分，其他区域像素级不变。
+
+## 提示词构造规则
+
+### 1. 锚定不变区域（最重要）
+
+在提示词开头明确声明不变的部分，用 MUST NOT change / keep identical / preserve exactly 等强约束词。
+
+```
+CRITICAL CONSTRAINTS:
+- MUST preserve the EXACT same face, facial features, skin tone, and expression of the person.
+- MUST keep the EXACT same background, lighting, and composition.
+- MUST NOT alter any area outside the specified edit region.
+- The output image MUST have the same resolution and aspect ratio as the input.
+```
+
+### 2. 精确描述编辑区域
+
+用空间定位词明确编辑范围：
+
+```
+EDIT TARGET:
+- Change ONLY the [具体区域] from [原始描述] to [目标描述].
+- The edit boundary should blend naturally with surrounding unchanged pixels.
+```
+
+### 3. 防漂移指令
+
+NanoBananaPro 容易在编辑时"漂移"改动其他区域，必须加防漂移锚点：
+
+```
+ANTI-DRIFT ANCHORS:
+- The person's face must remain pixel-identical to the input.
+- Hair color, style, and length must remain exactly as input.
+- Body pose and hand positions must remain exactly as input.
+- All text/logos in the image must remain exactly as input.
+```
+
+## 完整提示词模板
+
+```
+Edit this image with the following PRECISE modifications:
+
+## PRESERVATION (DO NOT CHANGE):
+- [列出所有不能改的元素，越具体越好]
+- Face, facial features, expression: IDENTICAL to input
+- Body pose, proportions: IDENTICAL to input
+- [其他需要保持的元素]
+
+## EDIT (CHANGE ONLY THIS):
+- [具体修改内容，用空间定位描述]
+
+## QUALITY:
+- Seamless blending at edit boundaries
+- Consistent lighting and shadow with unchanged regions
+- Same resolution and aspect ratio as input
+- No artifacts, no watermarks
+```
+
+## 常见场景提示词
+
+### 换背景
+```
+Edit this image. MUST preserve the person EXACTLY as-is (face, hair, clothing, pose, expression — pixel-identical). Change ONLY the background to [目标背景]. Ensure natural lighting consistency between subject and new background. Edge blending must be seamless.
+```
+
+### 换服装
+```
+Edit this image. MUST preserve the person's face, hair, expression, pose, and the entire background EXACTLY as-is. Change ONLY the clothing to [目标服装]. Maintain natural body proportions and fabric physics.
+```
+
+### 加/改道具
+```
+Edit this image. MUST preserve everything EXACTLY as-is EXCEPT: add [道具] at [位置]. The added element must have consistent lighting, shadow, and perspective with the existing scene.
+```
+
+### 局部风格转换
+```
+Edit this image. Apply [风格] style ONLY to [区域]. All other areas MUST remain photorealistic and pixel-identical to input. The style boundary should blend naturally.
+```
+
+## API 调用参数建议
+
+通过 Gemini API 调用时：
+- model: `gemini-2.5-flash-preview` 或 `gemini-2.5-pro-preview`（支持图像生成）
+- temperature: 低值 (0.2-0.4) 减少随机漂移
+- 输入图片分辨率越高，保持细节越好
+- 如果一次编辑效果不好，拆分为多次小编辑
+
+## 质量检查
+
+编辑完成后对比原图检查：
+1. 未编辑区域是否有意外改动（重点看脸部、文字、背景细节）
+2. 编辑区域边界是否自然融合
+3. 光影是否一致
+4. 分辨率是否保持
+
+如果检查发现漂移，在提示词中追加更具体的锚定描述后重试。

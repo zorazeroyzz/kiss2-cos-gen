@@ -1,0 +1,46 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  },
+  "Account": {
+    "Uin": 0,
+    "Password": "",
+    "Protocol": "Linux",
+    "AutoReconnect": true,
+    "GetOptimumServer": true
+  },
+  "Message": {
+    "IgnoreSelf": true,
+    "StringPost": false
+  },
+  "QrCode": {
+    "ConsoleCompatibilityMode": false
+  },
+  "Servers": [
+    {
+      "Type": "HttpPost",
+      "Host": "127.0.0.1",
+      "Port": 3000,
+      "Suffix": "/",
+      "HeartbeatInterval": 5000,
+      "HeartbeatEnable": true,
+      "AccessToken": ""
+    },
+    {
+      "Type": "Http",
+      "Host": "127.0.0.1",
+      "Port": 3000,
+      "AccessToken": ""
+    },
+    {
+      "Type": "WebSocket",
+      "Host": "127.0.0.1",
+      "Port": 3001,
+      "AccessToken": ""
+    }
+  ]
+}

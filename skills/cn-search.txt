@@ -1,0 +1,46 @@
+===== skills/cn-search/SKILL.md =====
+---
+name: cn-search
+description: 国内搜索聚合。百度热搜 + Bing中国搜索 + Tavily。无需额外 API key（Tavily 需要 TAVILY_API_KEY）。
+---
+
+# 国内搜索 CN-Search
+
+## 百度热搜（脚本）
+
+```bash
+node {baseDir}/scripts/hot.mjs
+```
+
+直接抓取百度热搜 Top 30，已验证可用。
+
+## 搜索方式
+
+本 skill 不自带搜索脚本（国内搜索引擎反爬严重），推荐组合使用：
+
+### 1. Tavily 搜索（推荐，支持中文）
+```bash
+TAVILY_API_KEY=xxx node /root/.openclaw/workspace/skills/tavily-search/scripts/search.mjs "搜索关键词" -n 8
+```
+
+### 2. web_fetch 直接抓取
+对于已知的信息源网站，直接用 web_fetch 抓取效果最好：
+- 百度热搜：`https://top.baidu.com/board?tab=realtime`
+- 微博热搜：`https://weibo.com/ajax/side/hotSearch`
+- 知乎热榜：`https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total`
+- B站热门：`https://api.bilibili.com/x/web-interface/ranking/v2`
+- 游民星空：`https://www.gamersky.com`
+- 3DM：`https://ol.3dmgame.com`
+
+### 3. 必应中国
+```
+https://cn.bing.com/search?q=关键词&ensearch=0
+```
+注意：需要通过 web_fetch 抓取，直接 HTTP 可能被反爬。
+
+## 使用建议
+
+日报任务中推荐组合：
+1. 先用 Tavily 搜索获取主要内容
+2. 用 web_fetch 抓取百度热搜补充热点
+3. 用 web_fetch 抓取特定网站获取详情

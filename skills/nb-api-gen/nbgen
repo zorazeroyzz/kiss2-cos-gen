@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""
+Nano Banana API 直接调用生图
+用法: nbgen "提示词" [参考图路径] [输出路径]
+"""
+
+import sys
+import os
+import base64
+import json
+import urllib.request
+import urllib.error
+
+# 默认配置
+DEFAULT_CONFIG = {
+    "api_key": "sk-U7ETaNFjsOJwLcPIW6BFqvt8sodcWzWZGDU9wjHux5DFCiGh",
+    "base_url": "https://nn.147ai.com/v1",
+    "model": "gemini-3.1-flash-image-preview",
+    "temperature": 0.8,
+    "topP": 0.95,
+    "aspectRatio": "2:3",
+    "imageSize": "2K"
+}
+
+def load_config():
+    """加载配置文件"""
+    config_path = os.path.join(os.path.dirname(__file__), "config.json")
+    if os.path.exists(config_path):
+        with open(config_path, "r") as f:
+            return {**DEFAULT_CONFIG, **json.load(f)}
+    return DEFAULT_CONFIG
+
+def generate_image(prompt, ref_image=None, output_path=None, config=None):
+    """调用 API 生成图片"""
+    if config is None:
+        config = load_config()
+    
+    # 构造消息内容
+    content = [{"type": "text", "text": prompt}]
+    
+    # 如果有参考图，添加图片
+    if ref_image and os.path.exists(ref_image):
+        with open(ref_image, "rb") as f:
+            img_base64 = base64.b64encode(f.read()).decode()
+        content.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:image/jpeg;base64,{img_base64}"}
+        })
+    
+    # 构造请求
+    payload = {
+        "model": config["model"],
+        "messages": [{"role": "user", "content": content}],
+        "temperature": config["temperature"],
+        "topP": config["topP"],
+        "responseModalities": ["IMAGE"],
+        "imageConfig": {
+            "aspectRatio": config["aspectRatio"],
+            "imageSize": config["imageSize"]
+        }
+    }
+    
+    # 发送请求
+    req = urllib.request.Request(
+        f"{config['base_url']}/chat/completions",
+        data=json.dumps(payload).encode(),
+        headers={
+            "Authorization": f"Bearer {config['api_key']}",
+            "Content-Type": "application/json"
+        },
+        method="POST"
+    )
+    
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            result = json.loads(resp.read())
+            message_content = result['choices'][0]['message']['content']
+            
+            # 提取 base64 图片数据
+            if 'data:image/png;base64,' in message_content:
+                img_data = message_content.split('data:image/png;base64,')[1].split(')')[0]
+                img_bytes = base64.b64decode(img_data)
+                
+                # 保存图片
+                if output_path is None:
+                    output_path = "/tmp/nbgen_output.png"
+                
+                with open(output_path, 'wb') as f:
+                    f.write(img_bytes)
+                
+                print(f"已保存: {output_path}")
+                return output_path
+            else:
+                print("API 返回中未找到图片")
+                print(message_content[:200])
+                return None
+                
+    except urllib.error.HTTPError as e:
+        print(f"HTTP 错误: {e.code}")
+        print(e.read().decode())
+        return None
+    except Exception as e:
+        print(f"错误: {e}")
+        return None
+
+def main():
+    if len(sys.argv) < 2:
+        print("用法: nbgen \"提示词\" [参考图路径] [输出路径]")
+        print("示例:")
+        print('  nbgen "转真人coser"')
+        print('  nbgen "转真人coser" /path/to/ref.jpg')
+        print('  nbgen "转真人coser" /path/to/ref.jpg /path/to/out.png')
+        sys.exit(1)
+    
+    prompt = sys.argv[1]
+    ref_image = sys.argv[2] if len(sys.argv) > 2 else None
+    output_path = sys.argv[3] if len(sys.argv) > 3 else None
+    
+    result = generate_image(prompt, ref_image, output_path)
+    sys.exit(0 if result else 1)
+
+if __name__ == "__main__":
+    main()
