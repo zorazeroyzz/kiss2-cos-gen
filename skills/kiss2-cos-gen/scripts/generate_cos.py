@@ -6,9 +6,31 @@ import sys
 import json
 import base64
 import re
+from pathlib import Path
 
-# 亲亲参考图路径
-FACE_REF_PATH = os.path.expanduser("~/.openclaw/workspace/new_ref.jpg")
+# 加载配置文件获取正确的参考图路径
+CONFIG_PATH = Path(__file__).parent.parent / "profiles.json"
+
+def get_default_face_ref():
+    """从配置文件获取默认面部参考图"""
+    try:
+        if CONFIG_PATH.exists():
+            with open(CONFIG_PATH, 'r', encoding='utf-8') as f:
+                config = json.load(f)
+                default_profile = config.get("default_profile", "亲亲")
+                profile = config["profiles"].get(default_profile, {})
+                face_ref = profile.get("face_ref", "~/.openclaw/workspace/skills/kiss2-cos-gen/references/face_ref.jpg")
+                expanded_path = os.path.expanduser(face_ref)
+                if os.path.exists(expanded_path):
+                    return expanded_path
+    except Exception as e:
+        print(f"警告: 读取配置文件失败 ({e}), 使用默认路径")
+    
+    # 备用默认路径
+    return os.path.expanduser("~/.openclaw/workspace/skills/kiss2-cos-gen/references/face_ref.jpg")
+
+# 亲亲参考图路径（从配置文件读取）
+FACE_REF_PATH = get_default_face_ref()
 
 # API配置
 DEFAULT_CONFIG = {

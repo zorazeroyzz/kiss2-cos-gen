@@ -1,0 +1,47 @@
+{
+  "profiles": {
+    "亲亲": {
+      "name": "亲亲",
+      "face_ref": "~/.openclaw/workspace/skills/kiss2-cos-gen/references/face_ref.jpg",
+      "face_refs": [
+        "~/.openclaw/workspace/skills/kiss2-cos-gen/references/face_ref.jpg"
+      ],
+      "style_refs": [
+        "~/.openclaw/workspace/skills/kiss2-cos-gen/references/kiss_ref_01.jpg",
+        "~/.openclaw/workspace/skills/kiss2-cos-gen/references/kiss_ref_02.jpg",
+        "~/.openclaw/workspace/skills/kiss2-cos-gen/references/kiss_ref_03.jpg",
+        "~/.openclaw/workspace/skills/kiss2-cos-gen/references/kiss_ref_04.jpg",
+        "~/.openclaw/workspace/skills/kiss2-cos-gen/references/kiss_ref_05.jpg"
+      ],
+      "description": "圆润鹅蛋脸，大而圆的杏眼，浓密假睫毛，M字唇，幼态少女感，娇小身材",
+      "tags": ["萌系", "清纯", "日系"],
+      "is_default": true
+    },
+    "新角色": {
+      "name": "新角色",
+      "face_ref": "~/.openclaw/workspace/new_ref.jpg",
+      "face_refs": [
+        "~/.openclaw/workspace/new_ref.jpg"
+      ],
+      "style_refs": [],
+      "description": "备用参考图",
+      "tags": ["备用"],
+      "is_default": false
+    }
+  },
+  "default_profile": "亲亲",
+  "api_configs": {
+    "nn147": {
+      "url": "https://nn.147ai.com/v1/chat/completions",
+      "api_key": "sk-U7ETaNFjsOJwLcPIW6BFqvt8sodcWzWZGDU9wjHux5DFCiGh",
+      "model": "gemini-3.1-flash-image-preview",
+      "priority": 1
+    },
+    "ajiai": {
+      "url": "https://ai.ajiai.top/v1/chat/completions",
+      "api_key": "sk-bwisGwPWmVIrnf6dg7FZzgR9NWYC3Kt2t9tvi3Mjk8h1JOpj",
+      "model": "AJbanana3-4k",
+      "priority": 2
+    }
+  }
+}
